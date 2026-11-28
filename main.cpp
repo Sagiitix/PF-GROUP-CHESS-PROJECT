@@ -2,7 +2,8 @@
 using namespace std;
 
 int main() {
-    cout<<"HELLO";
+    cout<<"HELLO"
+    <<" to a new Project"<<endl;
 
     return 0;
 
