@@ -1,7 +1,5 @@
 #include <iostream>
 using namespace std;
-
-
 void board() {
     char arr2D[9][9];
     for (int row = 0; row < 8; row++) {
@@ -60,8 +58,9 @@ void board() {
 int main() {
     cout<<"HELLO"
     <<" to a new Project"<<endl;
-    cout<<"hello again" << endl;
-    board();
+    cout<<"hello again"<<endl;
+
+
     return 0;
 
 }
