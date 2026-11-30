@@ -1,20 +1,21 @@
 #include <iostream>
 using namespace std;
+     char arr2D[9][9];
 void board() {
-    char arr2D[9][9];
-    for (int row = 0; row < 8; row++) {
+
+    for (int row = 0; row < 8; row++) { //NUMBERS K LEAY
         arr2D[row][0] = '40' + row + 1;
     }
 
 
-    for (int row = 0; row < 8; row++) {
+    for (int row = 0; row < 8; row++) { //ALL DOTS K LEAY
         for (int col = 1; col < 9; col++) {
             arr2D[row][col] = '.';
         }
     }
 
 
-    for (int j = 0; j < 9; j++) {
+    for (int j = 0; j < 9; j++) {      //ALPHABETS PRINT KRNY K LEAY
         if (j == 0) {
             arr2D[8][j] = ' ';
         } else {
@@ -22,11 +23,11 @@ void board() {
         }
     }
 
-    for (int col = 1; col < 9; col++) {
+    for (int col = 1; col < 9; col++) {  // PAWNS K LEAY
         arr2D[6][col] = 'P';
         arr2D[1][col] = 'p';
     }
-    for (int col = 0; col <= 8; col++) {
+    for (int col = 0; col <= 8; col++) { // REMAINING MEMBERS KO PRINT K LEAY
         if (col == 1 || col == 8) {
             arr2D[7][col] = 'R';
             arr2D[0][col] = 'r';
@@ -54,16 +55,24 @@ void board() {
     }
 }
 
+void move_input() {
+    int row_input,row_output; char col_input,col_output;
+    cout<<"Enter row and col num you want to change for input and output e.g(e8 e6)"<<endl;
+    cin>>col_input>>row_input>>col_output>>row_output;
+    int col_i=col_input-'a';//col num k leay input wli
+    int col_o=col_output-'a';//col num k leay output wli
+    arr2D[row_output-1][col_o+1]=arr2D[row_input-1][col_i+1];
+cout << arr2D[row_output-1][col_o+1] << endl;
+
+
+}
 
 int main() {
-    cout<<"HELLO"
-    <<" to a new Project"<<endl;
-    cout<<"hello again"<<endl;
-    cout << "Testing";
-    cout<<"BHAI AB MJY B KAAM KRN DYY ";
+    cout<<"WELCOME TO CHESS:"<<endl;
     board();
+move_input();
     return 0;
-    cout << "Helloooo" << endl;
+
 
 
 }
