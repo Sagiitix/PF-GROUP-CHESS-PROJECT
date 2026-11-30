@@ -60,7 +60,7 @@ int main() {
     <<" to a new Project"<<endl;
     cout<<"hello again"<<endl;
     cout << "Testing";
-
+    board();
     return 0;
 
 }
