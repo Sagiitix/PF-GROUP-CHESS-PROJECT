@@ -3,7 +3,7 @@ using namespace std;
 
 char arr2D[9][9];
 
-void printBoard() {
+void printBoard() {    //Full boaard k leay
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
             cout << '\t' << arr2D[i][j];
@@ -86,8 +86,7 @@ void move_input() {
             break;
         }
         cin>>row_input>>col_output>>row_output;
-        if (col_input<'a'||col_input>'h'||col_output<'a'||col_output>'h'||
-            row_input<1 || row_input>8||row_output<1 || row_output>8) {
+        if (col_input<'a'||col_input>'h'||col_output<'a'||col_output>'h'||row_input<1 || row_input>8||row_output<1 || row_output>8) {
             cout<<"invalid input hy"<<endl;
             continue;
         }
@@ -101,11 +100,11 @@ void move_input() {
             continue;
         }
         if (turnWhite &&(piece<'A'||piece>'Z')) {
-            cout << "Not yourr piece" << endl;
+            cout<<"Not yourr piece" << endl;
             continue;
         }
         if (!turnWhite &&(piece<'a'||piece>'z')) {
-            cout << "not your piece" << endl;
+            cout<<"not your piece" << endl;
             continue;
         }
         arr2D[row_o][col_o]=piece;
@@ -116,10 +115,8 @@ void move_input() {
 
 }
 
-
-
 int main() {
-    cout<<"WELCOME TO CHESS:"<<endl;
+    cout<<"WELCOME TO OUR CHESS:"<<endl;
     initializeboard();
     move_input();
 
