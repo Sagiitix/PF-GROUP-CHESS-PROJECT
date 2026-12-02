@@ -59,14 +59,21 @@ void printBoard() {
 }
 
 void move_input() {
-    int row_input,row_output; char col_input,col_output;
+    int row_input, row_output;
+    char col_input, col_output;
     cout<<"Enter row and col num you want to change for input and output e.g(e8 e6)"<<endl;
     cin>>col_input>>row_input>>col_output>>row_output;
     int col_i=col_input-'a';//col num k leay input wli
     int col_o=col_output-'a';//col num k leay output wli
     arr2D[row_output-1][col_o+1]=arr2D[row_input-1][col_i+1];
     cout << arr2D[row_output - 1][col_o + 1] << endl;
+    arr2D[row_input - 1][col_i + 1] = '.';
 }
+
+
+void pieceMove() {
+}
+
 
 int main() {
     cout<<"WELCOME TO CHESS:"<<endl;
