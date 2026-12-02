@@ -3,20 +3,27 @@ using namespace std;
 
 char arr2D[9][9];
 
-
-void initializeboard() {
-    for (int row = 0; row < 8; row++) { //NUMBERS K LEAY
-        arr2D[row][0] = '40' + row + 1;
+void printBoard() {
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            cout << '\t' << arr2D[i][j];
+        }
+        cout << endl;
     }
-
-
+}
+void numbers() {
+    for (int row = 0; row < 8; row++) { //NUMBERS K LEAY
+        arr2D[row][0] = '8'-row;
+    }
+}
+void dots() {
     for (int row = 0; row < 8; row++) { //ALL DOTS K LEAY
         for (int col = 1; col < 9; col++) {
             arr2D[row][col] = '.';
         }
     }
-
-
+}
+void alphabets() {
     for (int j = 0; j < 9; j++) {      //ALPHABETS PRINT KRNY K LEAY
         if (j == 0) {
             arr2D[8][j] = ' ';
@@ -25,10 +32,14 @@ void initializeboard() {
         }
     }
 
+}
+void printPawns() {
     for (int col = 1; col < 9; col++) {  // PAWNS K LEAY
         arr2D[6][col] = 'P';
         arr2D[1][col] = 'p';
     }
+}
+void remainingKeys() {
     for (int col = 0; col <= 8; col++) { // REMAINING MEMBERS KO PRINT K LEAY
         if (col == 1 || col == 8) {
             arr2D[7][col] = 'R';
@@ -49,38 +60,69 @@ void initializeboard() {
     }
 }
 
-void printBoard() {
-    for (int i = 0; i < 9; i++) {
-        for (int j = 0; j < 9; j++) {
-            cout << '\t' << arr2D[i][j];
-        }
-        cout << endl;
-    }
+void initializeboard() {
+    numbers() ;
+    dots() ;
+    alphabets();
+    printPawns();
+    remainingKeys();
+    printBoard() ;
 }
 
 void move_input() {
     int row_input, row_output;
     char col_input, col_output;
-    cout<<"Enter row and col num you want to change for input and output e.g(e8 e6)"<<endl;
-    cin>>col_input>>row_input>>col_output>>row_output;
-    int col_i=col_input-'a';//col num k leay input wli
-    int col_o=col_output-'a';//col num k leay output wli
-    arr2D[row_output-1][col_o+1]=arr2D[row_input-1][col_i+1];
-    cout << arr2D[row_output - 1][col_o + 1] << endl;
-    arr2D[row_input - 1][col_i + 1] = '.';
+    bool turnWhite=true; //white turn k leay firstly
+    while (true) {
+        if (turnWhite) {
+            cout<<"It's whhite turn"<<endl;
+        }
+        else {
+            cout<<"It's black turn"<<endl;
+        }
+        cout<<"Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit"<<endl;
+        cin>>col_input;
+        if (col_input=='x'||col_input=='X') {
+            break;
+        }
+        cin>>row_input>>col_output>>row_output;
+        if (col_input<'a'||col_input>'h'||col_output<'a'||col_output>'h'||
+            row_input<1 || row_input>8||row_output<1 || row_output>8) {
+            cout<<"invalid input hy"<<endl;
+            continue;
+        }
+        int col_i=col_input-'a'+1;//col num k leay input wli
+        int col_o=col_output-'a'+1;//col num k leay output wli
+        int row_i=8-row_input;
+        int row_o=8-row_output;
+        char piece=arr2D[row_i][col_i];
+        if (piece=='.') {
+            cout<<"empty wly hyy"<<endl;
+            continue;
+        }
+        if (turnWhite &&(piece<'A'||piece>'Z')) {
+            cout << "Not yourr piece" << endl;
+            continue;
+        }
+        if (!turnWhite &&(piece<'a'||piece>'z')) {
+            cout << "not your piece" << endl;
+            continue;
+        }
+        arr2D[row_o][col_o]=piece;
+        arr2D[row_i][col_i]='.';
+        printBoard();//new one k leay
+        turnWhite=!turnWhite;
+    }
+
 }
 
-
-void pieceMove() {
-}
 
 
 int main() {
     cout<<"WELCOME TO CHESS:"<<endl;
     initializeboard();
-    printBoard();
     move_input();
-    printBoard();
+
     return 0;
 
 
