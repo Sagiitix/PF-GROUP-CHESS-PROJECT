@@ -1,8 +1,10 @@
 #include <iostream>
 using namespace std;
-     char arr2D[9][9];
-void board() {
 
+char arr2D[9][9];
+
+
+void initializeboard() {
     for (int row = 0; row < 8; row++) { //NUMBERS K LEAY
         arr2D[row][0] = '40' + row + 1;
     }
@@ -45,8 +47,9 @@ void board() {
             arr2D[0][col] = 'k';
         }
     }
+}
 
-
+void printBoard() {
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
             cout << '\t' << arr2D[i][j];
@@ -62,15 +65,15 @@ void move_input() {
     int col_i=col_input-'a';//col num k leay input wli
     int col_o=col_output-'a';//col num k leay output wli
     arr2D[row_output-1][col_o+1]=arr2D[row_input-1][col_i+1];
-cout << arr2D[row_output-1][col_o+1] << endl;
-
-
+    cout << arr2D[row_output - 1][col_o + 1] << endl;
 }
 
 int main() {
     cout<<"WELCOME TO CHESS:"<<endl;
-    board();
-move_input();
+    initializeboard();
+    printBoard();
+    move_input();
+    printBoard();
     return 0;
 
 
