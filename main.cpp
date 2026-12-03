@@ -120,30 +120,30 @@ void move_input() {
 
 
 bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
-    int rowStep = 0;
-    int colStep = 0;
+    int rowStep = 0; // ye vertical deal karta
+    int colStep = 0; // ye horizontal and together diagnol
 
     if (rowOutput > rowInput) {
-        rowStep = 1;
+        rowStep = 1; // basically ye dekhta in what direction to move, neg or pos
     } else {
         rowStep = -1;
     }
 
     if (colOutput > colInput) {
-        colStep = 1;
+        colStep = 1; // same as before just in left or right
     } else {
         colStep = -1;
     }
 
-    int moveRow = rowStep + rowInput;
-    int moveCol = colStep + colInput;
+    int moveRow = rowStep + rowInput; // initializing the vertical movement
+    int moveCol = colStep + colInput; // initializing the horizontal movement
     while (moveRow != rowOutput || moveCol != colOutput) {
         if (arr2D[moveRow][moveCol] != '.') {
-            return false;
+            return false; // dekhta ha k agar kahi per koi piece ajai to ruk jai
         }
 
-        moveRow += rowStep;
-        moveCol += colStep;
+        moveRow += rowStep; // continuouslly moves in +ve or -ve direction till a piece or end of board is reached
+        moveCol += colStep; // upar wali line dubarah parh lo ^_^
     }
 
     return true;
