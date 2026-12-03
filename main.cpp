@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdlib>
 using namespace std;
 
 char arr2D[9][9];
@@ -72,6 +73,7 @@ void initializeboard() {
     printBoard();
 
 }
+bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput);
 
 void move_input() {
     int row_input, row_output;
@@ -149,13 +151,97 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
     return true;
 }
 
-bool validMovementCheck() {
+bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput) {
+    char piece = arr2D[rowInput][colInput]; // current piece pakar raha
+    if (piece == '.') {
+        cout << "Invalid input" << endl;
+        return false;
+    }
+    char destination = arr2D[rowOutput][colOutput]; //destination as the name suggests
+
+    if (rowInput == rowOutput && colInput == colOutput) {
+        return false;
+    }
+
+    if (destination != '.') {
+        return false;
+    }
+    int moveRow = abs(rowOutput - rowInput); // basically used to check how much the piece will move
+    int moveCol = abs(colOutput - colInput);
+
+    //pawn
+    if (piece == 'p' || piece == 'P') {
+        int direction;
+        int startingRow;
+
+        if (piece == 'P') {
+            direction = -1;
+            startingRow = 6;
+        } else {
+            direction = 1;
+            startingRow = 1;
+        }
+        if (moveCol == 0 && moveRow == direction && destination == '.') // ye single stepping k liye ha
+        {
+            return true;
+        }
+
+        if (moveCol == 1 && moveRow == direction && destination != '.') //ye capture k liye ha
+        {
+            return true;
+        }
+
+        if (moveCol == 0 && rowInput == startingRow && moveRow == 2 * direction && destination == '.' &&
+            arr2D[rowInput + direction][colInput] == '.') {
+            return true;
+        }
+        return false;
+    }
+
+    //knight
+
+    if (piece == 'N' || piece == 'n') {
+        if (moveRow == 1 && moveCol == 2 || moveRow == 2 && moveCol == 1) {
+            return true;
+        }
+        return false;
+    }
+
+    //Rook
+    if (piece == 'R' || piece == 'r') {
+        if (moveRow == 0 || moveCol == 0) {
+            return clearPath(rowInput, colInput, rowOutput, colOutput);
+        }
+        return false;
+    }
+
+    //Bishop
+    if (piece == 'B' || piece == 'b') {
+        if (moveRow == moveCol) {
+            return clearPath(rowInput, colInput, rowOutput, colOutput);
+        }
+        return false;
+    }
+
+
+    //Queen
+    if (piece == 'Q' || piece == 'q') {
+        if (moveRow == 0 || moveCol == 0 || moveRow == moveCol) {
+            return clearPath(rowInput, colInput, rowOutput, colOutput);
+        }
+
+        return false;
+    }
+
+    //King
+    if (piece == 'K' || piece == 'k') {
+        if (moveRow <= 1 && moveCol <= 1) {
+            return true;
+        }
+        return false;
+    }
+    return false;
 }
-
-
-
-
-
 
 
 
