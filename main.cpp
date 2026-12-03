@@ -11,11 +11,8 @@ void printBoard() {    //Full boaard k leay
         cout << endl;
     }
 }
-void numbers() {
-    for (int row = 0; row < 8; row++) { //NUMBERS K LEAY
-        arr2D[row][0] = '8'-row;
-    }
-}
+
+
 void dots() {
     for (int row = 0; row < 8; row++) { //ALL DOTS K LEAY
         for (int col = 1; col < 9; col++) {
@@ -59,14 +56,21 @@ void remainingKeys() {
         }
     }
 }
+void numbers1() {
+    for (int row = 0; row < 8; row++) {
+        //NUMBERS K LEAY
+        arr2D[row][0] = '8' - row;
+    }
+}
 
 void initializeboard() {
-    numbers() ;
-    dots() ;
+    numbers1();
+    dots();
     alphabets();
     printPawns();
     remainingKeys();
-    printBoard() ;
+    printBoard();
+
 }
 
 void move_input() {
@@ -75,7 +79,7 @@ void move_input() {
     bool turnWhite=true; //white turn k leay firstly
     while (true) {
         if (turnWhite) {
-            cout<<"It's whhite turn"<<endl;
+            cout << "It's white turn" << endl;
         }
         else {
             cout<<"It's black turn"<<endl;
@@ -112,14 +116,57 @@ void move_input() {
         printBoard();//new one k leay
         turnWhite=!turnWhite;
     }
-
 }
+
+
+bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
+    int rowStep = 0;
+    int colStep = 0;
+
+    if (rowOutput > rowInput) {
+        rowStep = 1;
+    } else {
+        rowStep = -1;
+    }
+
+    if (colOutput > colInput) {
+        colStep = 1;
+    } else {
+        colStep = -1;
+    }
+
+    int moveRow = rowStep + rowInput;
+    int moveCol = colStep + colInput;
+    while (moveRow != rowOutput || moveCol != colOutput) {
+        if (arr2D[moveRow][moveCol] != '.') {
+            return false;
+        }
+
+        moveRow += rowStep;
+        moveCol += colStep;
+    }
+
+    return true;
+}
+
+bool validMovementCheck() {
+}
+
+
+
+
+
+
+
+
+
+
+
 
 int main() {
     cout<<"WELCOME TO OUR CHESS:"<<endl;
     initializeboard();
     move_input();
-
     return 0;
 
 
