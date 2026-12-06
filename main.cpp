@@ -73,53 +73,6 @@ void initializeboard() {
     printBoard();
 
 }
-bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput);
-
-void move_input() {
-    int row_input, row_output;
-    char col_input, col_output;
-    bool turnWhite=true; //white turn k leay firstly
-    while (true) {
-        if (turnWhite) {
-            cout << "It's white turn" << endl;
-        }
-        else {
-            cout<<"It's black turn"<<endl;
-        }
-        cout<<"Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit"<<endl;
-        cin>>col_input;
-        if (col_input=='x'||col_input=='X') {
-            break;
-        }
-        cin>>row_input>>col_output>>row_output;
-        if (col_input<'a'||col_input>'h'||col_output<'a'||col_output>'h'||row_input<1 || row_input>8||row_output<1 || row_output>8) {
-            cout<<"invalid input hy"<<endl;
-            continue;
-        }
-        int col_i=col_input-'a'+1;//col num k leay input wli
-        int col_o=col_output-'a'+1;//col num k leay output wli
-        int row_i=8-row_input;
-        int row_o=8-row_output;
-        char piece=arr2D[row_i][col_i];
-        if (piece=='.') {
-            cout<<"empty wly hyy"<<endl;
-            continue;
-        }
-        if (turnWhite &&(piece<'A'||piece>'Z')) {
-            cout<<"Not yourr piece" << endl;
-            continue;
-        }
-        if (!turnWhite &&(piece<'a'||piece>'z')) {
-            cout<<"not your piece" << endl;
-            continue;
-        }
-        arr2D[row_o][col_o]=piece;
-        arr2D[row_i][col_i]='.';
-        printBoard();//new one k leay
-        turnWhite=!turnWhite;
-    }
-}
-
 
 bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
     int rowStep = 0; // ye vertical deal karta
@@ -151,13 +104,14 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
     return true;
 }
 
-bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput) {
-    char piece = arr2D[rowInput][colInput]; // current piece pakar raha
+
+bool validMovementCheck(int& rowInput, int& rowOutput, int& colInput, int& colOutput) {//hasaan added ampersand
+    char piece = arr2D[rowInput][colInput]; // current piece capture kr raha
     if (piece == '.') {
         cout << "Invalid input" << endl;
         return false;
     }
-    char destination = arr2D[rowOutput][colOutput]; //destination as the name suggests
+    char destination = arr2D[rowOutput][colOutput]; //destination as the name suggests //Output name rkhna chaiey wsay tu
 
     if (rowInput == rowOutput && colInput == colOutput) {
         return false;
@@ -166,16 +120,16 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
     if (destination != '.') {
         return false;
     }
-    int moveRow = abs(rowOutput - rowInput); // basically used to check how much the piece will move
-    int moveCol = abs(colOutput - colInput);
+    int moveRow = (rowOutput - rowInput); // basically used to check how much the piece will move
+    int moveCol = abs(colOutput - colInput); //abs neg ko correct kr ly gha
 
     //pawn
     if (piece == 'p' || piece == 'P') {
-        int direction;
-        int startingRow;
+        int direction=0; // hasaan done it 0
+        int startingRow=0;
 
-        if (piece == 'P') {
-            direction = -1;
+        if (piece == 'P') {// numbering is wrong for pawn white and black
+            direction = -1;// hasaan changes it direction is from top 8 to below 1
             startingRow = 6;
         } else {
             direction = 1;
@@ -244,8 +198,58 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
 }
 
 
+void move_input() {
+    int row_input, row_output;
+    char col_input, col_output;
+    bool turnWhite=true; //white turn k leay firstly
+    while (true) {
+        if (turnWhite) {
+            cout << "It's white turn" << endl;
+        }
+        else {
+            cout<<"It's black turn"<<endl;
+        }
+        cout<<"Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit"<<endl;
+        cin>>col_input;
+        if (col_input=='x'||col_input=='X') {
+            break;
+        }
+        cin>>row_input>>col_output>>row_output;
+        if (col_input<'a'||col_input>'h'||col_output<'a'||col_output>'h'||row_input<1 || row_input>8||row_output<1 || row_output>8) {
+            cout<<"invalid input hy"<<endl;
+            continue;
+        }
+        int col_i=col_input-'a'+1;//col num k leay input wli
+        int col_o=col_output-'a'+1;//col num k leay output wli
+        int row_i=8-row_input;
+        int row_o=8-row_output;
+        char piece=arr2D[row_i][col_i];
+        if (piece=='.') {
+            cout<<"empty wly hyy"<<endl;
+            continue;
+        }
+
+        if (turnWhite&& (piece<'A'||piece>'Z')) {
+            cout<<"Not yourr piece" << endl;
+            continue;
+        }
+        if (!turnWhite && (piece<'a'||piece>'z')) {
+            cout<<"not your piece" << endl;
+            continue;
+        }
+
+        if (!validMovementCheck(row_i, row_o, col_i, col_o)) {
+            cout << "Invalid movement!" << endl;
+            continue;
+        }
 
 
+        arr2D[row_o][col_o]=piece;
+        arr2D[row_i][col_i]='.';
+        printBoard();//new one k leay
+        turnWhite=!turnWhite;//black turn k leay
+    }
+}
 
 
 
