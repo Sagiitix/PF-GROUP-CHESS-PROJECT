@@ -161,7 +161,7 @@ bool validMovementCheck(int& rowInput, int& rowOutput, int& colInput, int& colOu
         return false;
     }
 
-    //Rook
+    //Rookk
     if (piece == 'R' || piece == 'r') {
         if (moveRow == 0 || moveCol == 0) {
             return clearPath(rowInput, colInput, rowOutput, colOutput);
