@@ -2,38 +2,35 @@
 #include <cstdlib>
 using namespace std;
 
-char arr2D[9][9];
-
+char arr2D[9] [9];
 void printBoard() {    //Full boaard k leay
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
             cout << '\t' << arr2D[i][j];
-        }
-        cout << endl;
-    }
-}
+        }cout << endl;
+    }}
 
 void dots() {
     for (int row = 0; row < 8; row++) { //ALL DOTS K LEAY
         for (int col = 1; col < 9; col++) {
             arr2D[row][col] = '.';
-        }
-    }
-}
+        }}}
+
 
 void alphabets() {
-    for (int j = 0; j < 9; j++) {      //ALPHABETS PRINT KRNY K LEAY
+    for(int j = 0; j < 9; j++) {      //ALPHABETS PRINT KRNY K LEAY
         if (j == 0) {
             arr2D[8][j] = ' ';
-        } else {
-            arr2D[8][j] = 'a' + j - 1;
         }
-    }
+        else {
+            arr2D[8][j] = 'a' + j - 1;
+        }}
 }
 
 void printPawns() {
     for (int col = 1; col < 9; col++) {  // PAWNS K LEAY
         arr2D[6][col] = 'P';
+
         arr2D[1][col] = 'p';
     }
 }
@@ -42,22 +39,27 @@ void remainingKeys() {
     for (int col = 0; col <= 8; col++) { // REMAINING MEMBERS KO PRINT K LEAY
         if (col == 1 || col == 8) {
             arr2D[7][col] = 'R';
+
             arr2D[0][col] = 'r';
+
+
         } else if (col == 2 || col == 7) {
             arr2D[7][col] = 'N';
-            arr2D[0][col] = 'n';
-        } else if (col == 3 || col == 6) {
-            arr2D[7][col] = 'B';
-            arr2D[0][col] = 'b';
-        } else if (col == 4) {
+            arr2D[0][col] = 'n';} else if (col == 3 || col == 6) {
+
+                arr2D[7][col] = 'B';
+
+             arr2D[0][col] = 'b';
+        }
+        else if (col == 4) {
             arr2D[7][col] = 'Q';
             arr2D[0][col] = 'q';
+
         } else if (col == 5) {
+
             arr2D[7][col] = 'K';
             arr2D[0][col] = 'k';
-        }
-    }
-}
+        }}}
 
 void numbers1() {
     for (int row = 0; row < 8; row++) {
@@ -87,9 +89,9 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
         rowStep = 0;
     }
 
-    if (colOutput > colInput) {
+    if (colOutput>colInput) {
         colStep = 1;
-    } else if (colOutput < colInput) {
+    } else if (colOutput< colInput) {
         colStep = -1;
     } else {
         colStep = 0;
@@ -112,46 +114,45 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
 
 bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput) {
     char piece = arr2D[rowInput][colInput];
-
     if (piece == '.') {
         cout << "Invalid input" << endl;
         return false;
     }
 
     char destination = arr2D[rowOutput][colOutput];
-
     if (rowInput == rowOutput && colInput == colOutput) {
         return false;
     }
 
-    // Prevent capturing your own piece
-    bool whitePiece = (piece >= 'A' && piece <= 'Z');
-    bool destinationWhite = (destination >= 'A' && destination <= 'Z');
 
-    if (destination != '.') {
+    bool whitePiece = (piece >= 'A' && piece <= 'Z'); // Prevent capturing ourr own piece
+    bool destinationWhite = destination >= 'A' && destination <= 'Z';
+
+    if (destination != '.'){
         if (whitePiece == destinationWhite) {
             return false;
-        }
-    }
+        }}
 
     int moveRow = (rowOutput - rowInput);
     int moveCol = abs(colOutput - colInput);
 
     //pawn
     if (piece == 'p' || piece == 'P') {
-        int direction = 0;
+        int direction = 0; //hasaan initialize it
         int startingRow = 0;
 
         if (piece == 'P') {
             direction = -1;
             startingRow = 6;
+
         } else {
-            direction = 1;
+        direction = 1;
             startingRow = 1;
+
         }
 
         if (moveCol == 0 && moveRow == direction && destination == '.') {
-            return true;
+            return true;   //one step k leayy
         }
 
         if (moveCol == 1 && moveRow == direction && destination != '.') {
@@ -159,8 +160,7 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
         }
 
         if (moveCol == 0 && rowInput == startingRow && moveRow == 2 * direction && destination == '.' && arr2D[rowInput + direction][colInput] == '.') {
-            return true;
-        }
+            return true;}// first time may 2 moves krny k leayy
 
         return false;
     }
@@ -228,7 +228,7 @@ void move_input() {
             break;
         }
 
-        if (!(cin >> row_input >> col_output >> row_output)) {
+        if (!(cin >> row_input >> col_output >> row_output)) { 
             cout << "Invalid input!" << endl;
             break;
         }
