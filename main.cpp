@@ -126,7 +126,7 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
 
 
     bool whitePiece = (piece >= 'A' && piece <= 'Z'); // Prevent capturing ourr own piece
-    bool destinationWhite = destination >= 'A' && destination <= 'Z';
+    bool destinationWhite = (destination >= 'A' && destination <= 'Z');
 
     if (destination != '.'){
         if (whitePiece == destinationWhite) {
@@ -142,13 +142,11 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
         int startingRow = 0;
 
         if (piece == 'P') {
-            direction = -1;
-            startingRow = 6;
-
+            direction = -1; // upar janay k liye
+            startingRow = 6; // ider iski inital position ha
         } else {
-        direction = 1;
-            startingRow = 1;
-
+        direction = 1; // black k liye k voh neechay jai
+        startingRow = 1; // ider black k pawn row mei ha
         }
 
         if (moveCol == 0 && moveRow == direction && destination == '.') {
@@ -207,6 +205,13 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
 
     return false;
 }
+
+
+bool findKing(bool kingWhite, int &kingRow, int &kingCol);
+
+bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing);
+
+void checkKing(bool whiteKing);
 
 void move_input() {
     int row_input, row_output;
@@ -267,11 +272,102 @@ void move_input() {
 
         arr2D[row_o][col_o] = piece;
         arr2D[row_i][col_i] = '.';
-
+        // dekh raha ha k king check mei ha k nai
+        checkKing(true);
+        checkKing(false);
         printBoard();
         turnWhite = !turnWhite;
     }
 }
+
+
+
+
+
+bool findKing(bool kingWhite, int &kingRow, int &kingCol) {
+    char kingType;
+    if (kingWhite == true) {
+        kingType = 'K';
+    } else {
+        kingType = 'k';
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 1; j <= 8; j++) {
+            if (arr2D[i][j] == kingType) {
+                kingRow = i;
+                kingCol = j;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+
+bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing) {
+    for (int rowInput = 0; rowInput < 8; rowInput++) {
+        for (int colInput = 1; colInput <= 8; colInput++) {
+            char piece = arr2D[rowInput][colInput];
+
+            if (piece == 'p') {
+                if (kingRow - rowInput == 1 && abs(kingCol - colInput) == 1)
+                    return true;
+            }
+            if (piece == 'P') {
+                if (kingRow - rowInput == -1 && abs(kingCol - colInput) == 1)
+                    return true;
+            }
+
+            // Knight
+            if (piece == 'n' || piece == 'N') {
+                if ((abs(kingRow - rowInput) == 2 && abs(kingCol - colInput) == 1) || (
+                        abs(kingRow - rowInput) == 1 && abs(kingCol - colInput) == 2))
+                    return true;
+            }
+
+            // Rook
+            if (piece == 'r' || piece == 'R') {
+                if ((kingRow == rowInput || kingCol == colInput) && clearPath(rowInput, colInput, kingRow, kingCol))
+                    return true;
+            }
+
+            // Bishop
+            if (piece == 'b' || piece == 'B') {
+                if (abs(kingRow - rowInput) == abs(kingCol - colInput) && clearPath(
+                        rowInput, colInput, kingRow, kingCol))
+                    return true;
+            }
+
+            // Queen
+            if (piece == 'q' || piece == 'Q') {
+                if ((kingRow == rowInput || kingCol == colInput || abs(kingRow - rowInput) == abs(kingCol - colInput))
+                    && clearPath(rowInput, colInput, kingRow, kingCol))
+                    return true;
+            }
+
+            // King
+            if (piece == 'k' || piece == 'K') {
+                if (abs(kingRow - rowInput) <= 1 && abs(kingCol - colInput) <= 1)
+                    return true;
+            }
+        }
+    }
+}
+
+void checkKing(bool whiteKing) {
+    int kingRow, kingCol;
+    if (findKing(whiteKing, kingRow, kingCol)) {
+        if (legalMoveCheck(kingRow, kingCol, whiteKing)) {
+            if (whiteKing) {
+                cout << "White is in check!!!" << endl;
+            } else {
+                cout << "Black is in check!!!" << endl;
+            }
+        }
+    }
+}
+
 
 int main() {
     cout << "WELCOME TO OUR CHESS:" << endl;
