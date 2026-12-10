@@ -2,6 +2,12 @@
 #include <cstdlib>
 using namespace std;
 
+bool findKing(bool kingWhite, int &kingRow, int &kingCol);
+bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing);
+bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput);
+bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput);
+void checkKing(bool whiteKing);
+
 char arr2D[9] [9];
 void printBoard() {    //Full boaard k leay
     for (int i = 0; i < 9; i++) {
@@ -77,6 +83,75 @@ void initializeboard() {
     printBoard();
 }
 
+void move_input() {
+    int row_input, row_output;
+    char col_input, col_output;
+    bool turnWhite = true; //white turn k leay firstly
+
+    while (true) {
+        if (turnWhite) {
+            cout << "It's white turn" << endl;
+        } else {
+            cout << "It's black turn" << endl;
+        }
+
+        cout << "Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit" << endl;
+
+        cin >> col_input;
+
+        if (col_input == 'x' || col_input == 'X') {
+            break;
+        }
+
+        if (!(cin >> row_input >> col_output >> row_output)) {
+            cout << "Invalid input!" << endl;
+            break;
+        }
+
+        if (col_input < 'a' || col_input > 'h' || col_output < 'a' || col_output > 'h' || row_input < 1 || row_input > 8 || row_output < 1 || row_output > 8) {
+            cout << "invalid input hy" << endl;
+            continue;
+        }
+
+        int col_i = col_input - 'a' + 1;
+        int col_o = col_output - 'a' + 1;
+        int row_i = 8 - row_input;
+        int row_o = 8 - row_output;
+
+        char piece = arr2D[row_i][col_i];
+
+        if (piece == '.') {
+            cout << "empty wly hyy" << endl;
+            continue;
+        }
+
+        if (turnWhite && (piece < 'A' || piece > 'Z')) {
+            cout << "Not yourr piece" << endl;
+            continue;
+        }
+
+        if (!turnWhite && (piece < 'a' || piece > 'z')) {
+            cout << "not your piece" << endl;
+            continue;
+        }
+
+        if (!validMovementCheck(row_i, row_o, col_i, col_o)) {
+            cout << "Invalid movement!" << endl;
+            continue;
+        }
+
+        arr2D[row_o][col_o] = piece;
+        arr2D[row_i][col_i] = '.';
+        // dekh raha ha k king check mei ha k nai
+        // checkKing(true);
+        // checkKing(false);
+        checkKing(!turnWhite);//opponent k leay white ko black sy
+        printBoard();
+        turnWhite = !turnWhite;
+    }
+}
+
+
 bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
     int rowStep = 0; // ye vertical deal karta
     int colStep = 0; // ye horizontal and together diagnol
@@ -115,9 +190,9 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
 }
 
 bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput) {
-    char piece = arr2D[rowInput][colInput];
-    if (piece == '.') {
-        cout << "Invalid input" << endl;
+    char piece= arr2D[rowInput][colInput];
+    if (piece =='.') {
+        cout <<"Invalid input" << endl;
         return false;
     }
 
@@ -125,7 +200,6 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
     if (rowInput == rowOutput && colInput == colOutput) {
         return false;
     }
-
 
     bool whitePiece = (piece >= 'A' && piece <= 'Z'); // Prevent capturing ourr own piece
     bool destinationWhite = (destination >= 'A' && destination <= 'Z');
@@ -213,75 +287,8 @@ bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput
 //
 // bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing);
 //
-void checkKing(bool whiteKing);
 
-void move_input() {
-    int row_input, row_output;
-    char col_input, col_output;
-    bool turnWhite = true; //white turn k leay firstly
 
-    while (true) {
-        if (turnWhite) {
-            cout << "It's white turn" << endl;
-        } else {
-            cout << "It's black turn" << endl;
-        }
-
-        cout << "Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit" << endl;
-
-        cin >> col_input;
-
-        if (col_input == 'x' || col_input == 'X') {
-            break;
-        }
-
-        if (!(cin >> row_input >> col_output >> row_output)) { 
-            cout << "Invalid input!" << endl;
-            break;
-        }
-
-        if (col_input < 'a' || col_input > 'h' || col_output < 'a' || col_output > 'h' || row_input < 1 || row_input > 8 || row_output < 1 || row_output > 8) {
-            cout << "invalid input hy" << endl;
-            continue;
-        }
-
-        int col_i = col_input - 'a' + 1;
-        int col_o = col_output - 'a' + 1;
-        int row_i = 8 - row_input;
-        int row_o = 8 - row_output;
-
-        char piece = arr2D[row_i][col_i];
-
-        if (piece == '.') {
-            cout << "empty wly hyy" << endl;
-            continue;
-        }
-
-        if (turnWhite && (piece < 'A' || piece > 'Z')) {
-            cout << "Not yourr piece" << endl;
-            continue;
-        }
-
-        if (!turnWhite && (piece < 'a' || piece > 'z')) {
-            cout << "not your piece" << endl;
-            continue;
-        }
-
-        if (!validMovementCheck(row_i, row_o, col_i, col_o)) {
-            cout << "Invalid movement!" << endl;
-            continue;
-        }
-
-        arr2D[row_o][col_o] = piece;
-        arr2D[row_i][col_i] = '.';
-        // dekh raha ha k king check mei ha k nai
-        // checkKing(true);
-        // checkKing(false);
-        checkKing(!turnWhite);
-        printBoard();
-        turnWhite = !turnWhite;
-    }
-}
 
 bool findKing(bool kingWhite, int &kingRow, int &kingCol) {
     char kingType;
@@ -290,11 +297,11 @@ bool findKing(bool kingWhite, int &kingRow, int &kingCol) {
     } else {
         kingType = 'k';
     }
-    for (int i = 0; i < 8; i++) {
-        for (int j = 1; j <= 8; j++) {
-            if (arr2D[i][j] == kingType) {
-                kingRow = i;
-                kingCol = j;
+    for (int i = 0; i < 7; i++) {
+        for (int j = 1; j <9; j++) {
+            if (arr2D[i][j]== kingType) {
+                kingRow =i;
+                kingCol=j;
                 return true;
             }}}
 
@@ -303,19 +310,19 @@ bool findKing(bool kingWhite, int &kingRow, int &kingCol) {
 
 
 bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing) {
-    for (int rowInput = 0; rowInput < 8; rowInput++) {
-        for (int colInput = 1; colInput <= 8; colInput++) {
+    for (int rowInput = 0; rowInput < 9; rowInput++) {
+        for (int colInput = 1; colInput <9; colInput++) {
             char piece=arr2D[rowInput][colInput];
             if (piece=='.') {
                 continue;;
             }
             bool pieceWhite(piece>='A'&& piece<='Z');
-            if (pieceWhite == true) {
-                continue;;
+            if (pieceWhite == whiteKing) { //change kia ha
+                continue;
             }
             //pawn
             if (piece =='p') {
-                if (kingRow - rowInput == 1 && abs(kingCol - colInput) == 1)
+                if (kingRow-rowInput== 1 &&  abs(kingCol - colInput) == 1)
                     return true;
             }
             if (piece == 'P') {
@@ -357,6 +364,7 @@ bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing) {
                     return true;
             }}
     }
+    return false;
 }
 
 void checkKing(bool whiteKing) {
