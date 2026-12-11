@@ -7,7 +7,7 @@ bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing);
 bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput);
 bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput);
 void checkKing(bool whiteKing);
-void checkGameStatus(bool turnWhite);
+bool checkGameStatus(bool turnWhite);
 
 char arr2D[9] [9];
 void printBoard() {    //Full boaard k leay
@@ -149,7 +149,12 @@ void move_input() {
         checkKing(!turnWhite);//opponent k leay white ko black sy
         printBoard();
         turnWhite = !turnWhite;
-        checkGameStatus(turnWhite);
+        // checkGameStatus(turnWhite);
+
+
+        if (checkGameStatus(turnWhite)) {
+            break;
+        }
     }
 }
 
@@ -193,12 +198,16 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput) {
 
 bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput) {
     char piece= arr2D[rowInput][colInput];
+
     if (piece =='.') {
         cout <<"Invalid input" << endl;
         return false;
     }
 
     char destination = arr2D[rowOutput][colOutput];
+    if (destination == 'K' || destination == 'k') {
+        return false;
+    }
     if (rowInput == rowOutput && colInput == colOutput) {
         return false;
     }
@@ -299,7 +308,7 @@ bool findKing(bool kingWhite, int &kingRow, int &kingCol) {
     } else {
         kingType = 'k';
     }
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 8; i++) { //change huwa h
         for (int j = 1; j <9; j++) {
             if (arr2D[i][j]== kingType) {
                 kingRow =i;
@@ -383,16 +392,20 @@ void checkKing(bool whiteKing) {
 
 
 
-void checkGameStatus(bool turnWhite) {
+bool checkGameStatus(bool turnWhite) {
     int kingRow, kingCol;   //current king
 
-    findKing(turnWhite, kingRow, kingCol);
+    if (!findKing(turnWhite, kingRow, kingCol)) {
+        cout << "King not found!" << endl;
+        return false;
+    }//
+
 
     bool kingInCheck = legalMoveCheck(kingRow, kingCol, turnWhite);
 
     bool LegalMove = false;
-
-    // desired pieces only
+    cout << "Possible moves are:" << endl;
+    // desired pieces target krny k leay
     for (int rowInput = 0; rowInput < 8; rowInput++) {
         for (int colInput = 1; colInput < 9; colInput++) {
             char piece = arr2D[rowInput][colInput];
@@ -406,25 +419,24 @@ void checkGameStatus(bool turnWhite) {
                 continue;
             }
 
-            //Generate possible moves for this piece
+            //Generate possible moves for piece
             for (int row_out = 0; row_out < 8; row_out++) {
                 for (int col_out = 1; col_out < 9; col_out++) {
 
-                    //Check whether movement is valid
+                    //Check movement is valid?
                     if (validMovementCheck(rowInput, row_out, colInput, col_out)) {
-
-                        cout << "Possible moves are:" << endl;
-                        cout << char('a' + colInput - 1) << 8 - rowInput << " >> ";
-                        cout << char('a' + col_out - 1) << 8 - row_out << endl;
 
                         //Temporarily make the move
                         char destination = arr2D[row_out][col_out];
+                        // if (destination == 'K' || destination == 'k') {
+                        //     return false;
+                        // }
 
                         arr2D[row_out][col_out] = piece;
                         arr2D[rowInput][colInput] = '.';
 
-                        //Find king again
-                        int newKingRow, newKingCol;
+
+                        int newKingRow, newKingCol;//turn k baad king k leay safety check
                         bool kingFound = findKing(turnWhite, newKingRow, newKingCol);
 
                         //Check whether king is attacked
@@ -434,34 +446,28 @@ void checkGameStatus(bool turnWhite) {
                             kingAttacked = legalMoveCheck(newKingRow, newKingCol, turnWhite);
                         }
 
-                        //If king is safe, a legal move exists
+
                         if (kingFound && kingAttacked == false) {
                             LegalMove = true;
+                            cout << char('a' + colInput - 1) << 8 - rowInput << " >> ";
+                            cout << char('a' + col_out - 1) << 8 - row_out << " "<<" ||";
                         }
 
                         //Restore original board
                         arr2D[rowInput][colInput] = piece;
                         arr2D[row_out][col_out] = destination;
 
-                        if (LegalMove == true) {
-                            break;
-                        }
+
                     }
                 }
 
-                if (LegalMove == true) {
-                    break;
-                }
+
             }
 
-            if (LegalMove == true) {
-                break;
-            }
+
         }
 
-        if (LegalMove == true) {
-            break;
-        }
+
     }
 
     //checkmate, stalemate, or continue
@@ -469,17 +475,21 @@ void checkGameStatus(bool turnWhite) {
         cout << "CHECKMATE:" << endl;
 
         if (turnWhite == true)
-            cout << "Black wins!" << endl;
+            cout << "Black wins" << endl;
         else
-            cout << "White wins!" << endl;
+            cout << "White wins" << endl;
+
+        return true;
     }
 
     else if (LegalMove == false && kingInCheck == false) {
-        cout << "STALEMATE game is draw." << endl;
+        cout << "Stalemate game is draw." << endl;
+        return true;
     }
 
     else {
         cout << "Game continues" << endl;
+        return false;
     }
 }
 
