@@ -8,13 +8,26 @@ bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput);
 bool validMovementCheck(int rowInput, int rowOutput, int colInput, int colOutput);
 void checkKing(bool whiteKing);
 bool checkGameStatus(bool turnWhite);
+void promotePawn(int row, int col, bool white);
+
+bool castlePossibility(bool white, bool kingSide);
+
+void castle(bool white, bool kingSide);
+
+bool kingMovedWhite = false;
+bool kingMovedBlack = false;
+bool rookMovedWhiteleft = false;
+bool rookMovedWhiteRight = false;
+bool rookMovedBlackLeft = false;
+bool rookMovedBlackRight = false;
 
 char arr2D[9] [9];
 void printBoard() {    //Full boaard k leay
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
             cout << '\t' << arr2D[i][j];
-        }cout << endl;
+        }
+        cout <<endl;
     }}
 
 void dots() {
@@ -121,6 +134,37 @@ void move_input() {
 
         char piece = arr2D[row_i][col_i];
 
+        bool side;
+        if (piece == 'K' && row_i == 7 && row_o == 7 && (col_o == 7 || col_o == 3)) {
+            if (col_o == 7) {
+                side = true;
+            } else {
+                side = false;
+            }
+            if (castlePossibility(true, side)) {
+                castle(true, side);
+                printBoard();
+                turnWhite = !turnWhite;
+                continue;
+            }
+        }
+
+
+        if (piece == 'k' && row_i == 0 && row_o == 0 && (col_o == 7 || col_o == 3)) {
+            if (col_o == 7) {
+                side = true;
+            } else {
+                side = false;
+            }
+            if (castlePossibility(false, side)) {
+                castle(false, side);
+                printBoard();
+                turnWhite = !turnWhite;
+                continue ;
+            }
+
+        }
+
         if (piece == '.') {
             cout << "empty wly hyy" << endl;
             continue;
@@ -143,6 +187,17 @@ void move_input() {
 
         arr2D[row_o][col_o] = piece; //output pr required poece k leay
         arr2D[row_i][col_i] = '.'; //input pr . k leay
+
+        //Pawn promotion
+        if (piece == 'P' && row_o == 0) {
+            promotePawn(row_o, col_o, true);
+        }
+
+        if (piece == 'p' && row_o == 7) {
+            promotePawn(row_o, col_o, false);
+        }
+
+
         // dekh raha ha k king check mei ha k nai
         // checkKing(true);
         // checkKing(false);
@@ -494,10 +549,135 @@ bool checkGameStatus(bool turnWhite) {
 }
 
 
+bool castlePossibility(bool white, bool kingSide) {
+    if (white && kingMovedWhite) {
+        return false;
+    }
+    if (!white && kingMovedBlack) {
+        return false;
+    }
+    if (white && rookMovedWhiteleft && kingSide) {
+        return false;
+    }
+
+
+    if (!white && rookMovedBlackLeft && !kingSide) {
+        return false;
+    }
+
+    if (white && rookMovedWhiteRight && kingSide) {
+        return false;
+    }
+
+    if (!white && rookMovedBlackRight && !kingSide) {
+        return false;
+    }
+
+    char kingType, rookType;
+    if (white) {
+        kingType = 'K';
+        rookType = 'R';
+    } else {
+        kingType = 'k';
+        rookType = 'r';
+    }
+
+
+    int rookCol;
+    if (kingSide) {
+        rookCol = 8;
+    } else {
+        rookCol = 1;
+    }
+
+
+    int row;
+    if (white) {
+        row = 7;
+    } else {
+        row = 0;
+    }
+
+    if (kingSide) {
+        if (arr2D[row][6] != '.' || arr2D[row][7] != '.') {
+            return false;
+        }
+    } else {
+        if (arr2D[row][2] != '.' || arr2D[row][3] != '.' || arr2D[row][4] != '.') {
+            return false;
+        }
+    }
+
+    if (arr2D[row][5] != kingType || arr2D[row][rookCol] != rookType) {
+        return false;
+    }
+
+
+    if (legalMoveCheck(row, 5, white)) {
+        return false;
+    }
+}
+
+
+void castle(bool white, bool kingSide) {
+    int row;
+    if (white) {
+        row = 7;
+    } else {
+        row = 0;
+    }
+
+    if (kingSide) {
+        arr2D[row][6] = 'K';
+        arr2D[row][5] = 'R';
+        arr2D[row][4] = '.';
+        arr2D[row][8] = '.';
+    } else {
+        arr2D[row][3] = 'k';
+        arr2D[row][4] = 'r';
+        arr2D[row][5] = '.';
+        arr2D[row][1] = '.';
+    }
+    if (white) {
+        kingMovedWhite = true;
+        if (kingSide)
+            rookMovedWhiteRight = true;
+        else
+            rookMovedWhiteleft = true;
+    } else {
+        kingMovedBlack = true;
+        if (kingSide) {
+            rookMovedBlackRight = true;
+        } else {
+            rookMovedBlackLeft = true;
+        }
+    }
+}
+
+
+void promotePawn(int row, int col, bool white) {
+    char choice;
+    cout << " Choose the piece you wish to promote: " << endl;
+    cout << "Q (Queen) or R (Rook) or B (Bishop), N (Knight)" << endl;
+    cin >> choice;
+    if (choice >= 'a' && choice <= 'z') {
+        choice = choice - 32;
+    }
+    while (choice != 'Q' && choice != 'R' && choice != 'B' && choice != 'N') {
+        cout << "Invalid Choice, please re-enter, Q or R or B or N" << endl;
+        cin >> choice;
+    }
+    if (white) {
+        arr2D[row][col] = choice;
+    } else {
+        arr2D[row][col] = choice + 32;
+    }
+}
+
+
 int main() {
     cout << "WELCOME TO OUR CHESS:" << endl;
     initializeboard();
     move_input();
-
     return 0;
 }
