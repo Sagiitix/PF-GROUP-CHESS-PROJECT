@@ -28,6 +28,7 @@ void printBoard() {    //Full boaard k leay
             cout << '\t' << arr2D[i][j];
         }
         cout <<endl;
+        cout << endl;
     }}
 
 void dots() {
