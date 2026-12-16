@@ -1,5 +1,7 @@
 #include <iostream>
 #include <cstdlib>
+#include <fstream>
+#include <string>
 using namespace std;
 
 bool findKing(bool kingWhite, int &kingRow, int &kingCol);
@@ -13,6 +15,11 @@ void promotePawn(int row, int col, bool white);
 bool castlePossibility(bool white, bool kingSide);
 
 void castle(bool white, bool kingSide);
+
+void loadFile(bool &white);
+
+void saveFile(bool white);
+
 
 bool kingMovedWhite = false;
 bool kingMovedBlack = false;
@@ -110,12 +117,26 @@ void move_input() {
             cout << "It's black turn" << endl;
         }
 
-        cout << "Enter row and col num you want to change for input and output e.g(e8 e6) and x for exit" << endl;
+        cout <<
+                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load  "
+                << endl;
 
         cin >> col_input;
 
         if (col_input == 'x' || col_input == 'X') {
             break;
+        }
+
+        //added save file option (Might change later)
+        if (col_input == 's' || col_input == 'S') {
+            saveFile(turnWhite);
+            continue;
+        }
+
+        if (col_input == 'l' || col_input == 'L') {
+            loadFile(turnWhite);
+            printBoard();
+            continue;
         }
 
         if (!(cin >> row_input >> col_output >> row_output)) {
@@ -380,8 +401,8 @@ bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing) {
     for (int rowInput = 0; rowInput < 8; rowInput++) { //might be a issue of 9
         for (int colInput = 1; colInput <9; colInput++) {
             char piece=arr2D[rowInput][colInput];
-            if (piece=='.') {
-                continue;;
+            if (piece == '.') {
+                continue;
             }
             bool pieceWhite(piece>='A'&& piece<='Z');
             if (pieceWhite == whiteKing) { //change kia ha
@@ -673,6 +694,104 @@ void promotePawn(int row, int col, bool white) {
     } else {
         arr2D[row][col] = choice + 32;
     }
+}
+
+
+void saveFile(bool white) {
+    ofstream outFile("SaveFile.txt");
+    if (!outFile) {
+        cout << "Error opening the file " << endl;
+    }
+
+
+    //humara board save karne k liye ye loop ha
+    for (int i = 0; i < 8; i++) {
+        for (int j = 1; j < 8; j++) {
+            outFile << arr2D[i][j];
+        }
+        outFile << endl;
+    }
+
+
+    //this is to save kis ki bari ha
+
+    if (white) {
+        outFile << "White" << endl;
+    } else {
+        outFile << "Black" << endl;
+    }
+
+    // castle ki cheezay
+    outFile << kingMovedWhite << endl;
+    outFile << kingMovedBlack << endl;
+    outFile << rookMovedWhiteleft << endl;
+    outFile << rookMovedWhiteRight << endl;
+    outFile << rookMovedBlackLeft << endl;
+    outFile << rookMovedBlackRight << endl;
+
+
+    outFile.close();
+
+    cout << "GAME HAS BEEN SAVED " << endl;
+}
+
+
+void loadFile(bool &white) {
+    ifstream inFile("SaveFile.txt");
+
+    if (!inFile) {
+        cout << "Error while opening the file... " << endl;
+        return;
+    }
+    string fileData;
+    char tempBoard[8][8];
+    for (int i = 0; i < 8; i++) {
+        if (!getline(inFile, fileData)) {
+            cout << "Invalid file " << endl;
+            return;
+        }
+
+        for (int j = 0; j < 8; j++) {
+            char piece = fileData[j];
+            tempBoard[i][j] = piece;
+        }
+    }
+
+    if (fileData == "White ") {
+        white = true;
+    } else {
+        white = false;
+    }
+
+    bool tempBlackKing, tempWhiteKing, tempRookWhiteLeft, tempRookWhiteRight, tempRookBlackLeft, tempRookBlackRight;
+
+    inFile >> tempWhiteKing;
+    inFile >> tempBlackKing;
+
+    inFile >> tempRookWhiteRight;
+    inFile >> tempRookWhiteLeft;
+    inFile >> tempRookBlackRight;
+    inFile >> tempRookBlackLeft;
+
+    inFile.close();
+
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            arr2D[i][j + 1] = tempBoard[i][j];
+        }
+    }
+    white = tempWhiteKing;
+    kingMovedWhite = tempWhiteKing;
+    kingMovedBlack = tempBlackKing;
+    rookMovedWhiteleft = tempRookWhiteLeft;
+    rookMovedBlackRight = tempRookBlackRight;
+    rookMovedBlackLeft = tempRookBlackLeft;
+    rookMovedWhiteRight = tempRookWhiteRight;
+
+
+    cout <<"Game loaded!!" << endl;
+
+
 }
 
 
