@@ -4,6 +4,19 @@
 #include <string>
 using namespace std;
 
+struct undoMoves {
+    int rowIn;
+    int colIn;
+    int rowOut;
+    int colOut;
+    char movePiece;
+    char capturePiece;
+    bool previousMove;
+};
+undoMoves history[10000];
+int moveCount = 0;
+
+
 bool findKing(bool kingWhite, int &kingRow, int &kingCol);
 bool legalMoveCheck(int kingRow, int kingCol, bool whiteKing);
 bool clearPath(int rowInput, int colInput, int rowOutput, int colOutput);
@@ -105,6 +118,23 @@ void initializeboard() {
     printBoard();
 }
 
+void undoMove(bool& turnWhite) {
+    if (moveCount==0) {
+        cout << "No moves to undo!" << endl;
+        return;
+    }
+    moveCount--;
+    undoMoves lastMove= history[moveCount];
+
+    arr2D[lastMove.rowIn][lastMove.colIn] = lastMove.movePiece;
+
+    arr2D[lastMove.rowOut][lastMove.colOut] = lastMove.capturePiece;
+
+    turnWhite = lastMove.previousMove;
+
+    printBoard();
+}
+
 void move_input() {
     int row_input, row_output;
     char col_input, col_output;
@@ -118,7 +148,7 @@ void move_input() {
         }
 
         cout <<
-                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load  "
+                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load\nand u for undo "
                 << endl;
 
         cin >> col_input;
@@ -136,6 +166,10 @@ void move_input() {
         if (col_input == 'l' || col_input == 'L') {
             loadFile(turnWhite);
             printBoard();
+            continue;
+        }
+        if(col_input == 'u'|| col_input =='U') {
+            undoMove(turnWhite);
             continue;
         }
 
@@ -206,6 +240,19 @@ void move_input() {
             cout << "Invalid movement!" << endl;
             continue;
         }
+        
+        history[moveCount].rowIn = row_i;
+        history[moveCount].colIn = col_i;
+
+        history[moveCount].rowOut = row_o;
+        history[moveCount].colOut = col_o;
+
+        history[moveCount].movePiece = piece;
+        history[moveCount].capturePiece = arr2D[row_o][col_o];
+
+        history[moveCount].previousMove = turnWhite;
+
+        moveCount++;
 
         arr2D[row_o][col_o] = piece; //output pr required poece k leay
         arr2D[row_i][col_i] = '.'; //input pr . k leay
@@ -477,7 +524,6 @@ bool checkGameStatus(bool turnWhite) {
         return false;
     }//
 
-
     bool kingInCheck = legalMoveCheck(kingRow, kingCol, turnWhite);
 
     bool LegalMove = false;
@@ -555,6 +601,7 @@ bool checkGameStatus(bool turnWhite) {
             cout << "Black wins" << endl;
         else
             cout << "White wins" << endl;
+
 
         return true;
     }
@@ -743,21 +790,21 @@ void loadFile(bool &white) {
         cout << "Error while opening the file... " << endl;
         return;
     }
-    string fileData;
+    string filehistory;
     char tempBoard[8][8];
     for (int i = 0; i < 8; i++) {
-        if (!getline(inFile, fileData)) {
+        if (!getline(inFile, filehistory)) {
             cout << "Invalid file " << endl;
             return;
         }
 
         for (int j = 0; j < 8; j++) {
-            char piece = fileData[j];
+            char piece = filehistory[j];
             tempBoard[i][j] = piece;
         }
     }
 
-    if (fileData == "White ") {
+    if (filehistory == "White ") {
         white = true;
     } else {
         white = false;
