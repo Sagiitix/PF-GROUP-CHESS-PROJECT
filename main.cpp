@@ -118,6 +118,28 @@ void initializeboard() {
     printBoard();
 }
 
+void help() {
+    cout<<endl<<"========== CHESS HELP =========="<<endl;
+    cout<<"For input and output e.g(e8 e6)"<<endl;
+    cout << "(U or u) undo- Undo the previous move"<<endl;
+    cout << "(S or s) save- Save the current game"<<endl;
+    // cout << "resign- Give up and end the game"<<endl;
+    cout << "(H or h) help- Show instructions"<<endl;
+    cout << "(x or X) exit- Return to the main menu"<<endl;
+    cout << "================================"<<endl;
+}
+
+void resetGame() {
+    moveCount = 0;
+    kingMovedWhite = false;
+    kingMovedBlack = false;
+    rookMovedWhiteleft = false;
+    rookMovedWhiteRight = false;
+    rookMovedBlackLeft = false;
+    rookMovedBlackRight = false;
+    initializeboard();
+}
+
 void undoMove(bool& turnWhite) {
     if (moveCount==0) {
         cout << "No moves to undo!" << endl;
@@ -141,15 +163,15 @@ void move_input() {
     bool turnWhite = true; //white turn k leay firstly
 
     while (true) {
+        cout <<
+                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load\nand u for undo and H for help"
+                << endl;
         if (turnWhite) {
             cout << "It's white turn" << endl;
         } else {
             cout << "It's black turn" << endl;
         }
 
-        cout <<
-                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load\nand u for undo "
-                << endl;
 
         cin >> col_input;
 
@@ -172,6 +194,12 @@ void move_input() {
             undoMove(turnWhite);
             continue;
         }
+
+        if (col_input == 'h' || col_input == 'H') {
+            help();
+            continue;
+        }
+
 
         if (!(cin >> row_input >> col_output >> row_output)) {
             cout << "Invalid input!" << endl;
@@ -752,8 +780,8 @@ void saveFile(bool white) {
 
 
     //humara board save karne k liye ye loop ha
-    for (int i = 0; i < 8; i++) {
-        for (int j = 1; j < 8; j++) {
+    for (int i = 0; i < 9; i++) {
+        for (int j = 1; j < 9; j++) {
             outFile << arr2D[i][j];
         }
         outFile << endl;
@@ -791,14 +819,14 @@ void loadFile(bool &white) {
         return;
     }
     string filehistory;
-    char tempBoard[8][8];
+    char tempBoard[9][9];
     for (int i = 0; i < 8; i++) {
         if (!getline(inFile, filehistory)) {
             cout << "Invalid file " << endl;
             return;
         }
 
-        for (int j = 0; j < 8; j++) {
+        for (int j = 0; j < 9; j++) {
             char piece = filehistory[j];
             tempBoard[i][j] = piece;
         }
@@ -843,8 +871,47 @@ void loadFile(bool &white) {
 
 
 int main() {
-    cout << "WELCOME TO OUR CHESS:" << endl;
-    initializeboard();
-    move_input();
+    int choice;
+    cout << "=====WELCOME TO OUR CHESS:=====" << endl;
+    cout << "1) New Game:"<<endl;
+    cout << "2) Load Game:"<<endl;
+    cout << "3) Help:"<<endl;
+    cout << "4) Quit:"<<endl;
+    cout << "================================"<<endl;
+    cout<<"Enter Choice:"<<endl;
+    if (!(cin>>choice)) {
+        cout << "Invalid input! Enter a number.\n";
+
+        cin.clear();
+        cin.ignore();
+
+    }
+    switch (choice) {
+        case 1:{
+            cout <<"New Game" << endl;
+            resetGame();
+            move_input();
+        }
+        case 2: {
+            cout<<"Load Game"<<endl;
+            bool turnWhite = true;
+            loadFile(turnWhite);
+            printBoard();
+            move_input();
+        }
+        case 3: {
+            cout<<"Help"<<endl;
+            help();
+            break;
+        }
+        case 4: {
+            cout<<"Quit"<<endl;
+            return 0;
+        }
+        default: {
+            cout<<"Invalid input Enter a number (1-4)."<<endl;
+        }
+
+    }
     return 0;
 }
