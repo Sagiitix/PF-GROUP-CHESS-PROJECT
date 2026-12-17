@@ -164,7 +164,7 @@ void move_input() {
 
     while (true) {
         cout <<
-                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load\nand u for undo and H for help"
+                "Enter row and col num you want to change for input and output e.g(e8 e6), x for exit, s for save and L for load\nand u for undo and Z for help"
                 << endl;
         if (turnWhite) {
             cout << "It's white turn" << endl;
@@ -195,7 +195,7 @@ void move_input() {
             continue;
         }
 
-        if (col_input == 'h' || col_input == 'H') {
+        if (col_input == 'z' || col_input == 'z') {
             help();
             continue;
         }
