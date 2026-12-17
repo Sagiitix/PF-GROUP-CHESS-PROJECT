@@ -891,6 +891,7 @@ int main() {
             cout <<"New Game" << endl;
             resetGame();
             move_input();
+            break;
         }
         case 2: {
             cout<<"Load Game"<<endl;
@@ -898,6 +899,7 @@ int main() {
             loadFile(turnWhite);
             printBoard();
             move_input();
+            break;
         }
         case 3: {
             cout<<"Help"<<endl;
